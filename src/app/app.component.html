@@ -1,0 +1,201 @@
+<div
+  class="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 text-zinc-100 selection:bg-emerald-500/30"
+>
+  <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/20 via-transparent to-transparent"></div>
+
+  <div class="relative mx-auto flex min-h-screen max-w-7xl flex-col px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+    <header class="mb-8 flex flex-col gap-2 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400/90">
+          AI assistant
+        </p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          Code review
+        </h1>
+        <p class="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
+          Paste a snippet, run the review, and read structured feedback in the panel beside your
+          editor on large screens.
+        </p>
+      </div>
+      <div
+        class="mt-4 inline-flex items-center gap-2 rounded-full border border-zinc-700/80 bg-zinc-900/60 px-3 py-1.5 text-xs text-zinc-400 backdrop-blur sm:mt-0"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]"></span>
+        Mock review · wire your API in CodeReviewService
+      </div>
+    </header>
+
+    <main class="grid flex-1 gap-6 lg:grid-cols-2 lg:gap-8 lg:items-stretch">
+      <!-- Source -->
+      <section
+        class="flex min-h-0 flex-col rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 shadow-xl shadow-black/40 backdrop-blur-sm sm:p-5"
+      >
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <label for="source" class="text-sm font-medium text-zinc-200">Source code</label>
+          <span class="hidden text-xs text-zinc-500 sm:inline">Ctrl+Enter runs review when focused</span>
+        </div>
+
+        <div class="flex min-h-[14rem] flex-1 flex-col sm:min-h-[18rem]">
+          <app-monaco-code-editor
+            name="source"
+            hostId="source"
+            minHeight="min(18rem, 48vh)"
+            [ngModel]="sourceCode()"
+            (ngModelChange)="sourceCode.set($event)"
+            (runShortcut)="onReview()"
+          />
+        </div>
+
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-xs text-zinc-500">
+            {{ sourceCode().length }} characters
+          </p>
+          <button
+            type="button"
+            (click)="onReview()"
+            [disabled]="isLoading()"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-emerald-950 shadow-lg shadow-emerald-900/30 transition hover:bg-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            @if (isLoading()) {
+              <svg
+                class="h-4 w-4 animate-spin"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+              </svg>
+              Reviewing…
+            } @else {
+              Run AI review
+            }
+          </button>
+        </div>
+      </section>
+
+      <!-- Response -->
+      <section
+        class="flex min-h-[16rem] flex-col rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-4 shadow-xl shadow-black/40 backdrop-blur-sm sm:min-h-[20rem] sm:p-5 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]"
+      >
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <h2 class="text-sm font-medium text-zinc-200">Review output</h2>
+          @if (reviewSections() && !isLoading()) {
+            <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+              Ready
+            </span>
+          }
+        </div>
+
+        <div
+          class="relative flex-1 overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/70"
+        >
+          @if (isLoading()) {
+            <div
+              class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-zinc-950/80 px-6 text-center"
+              role="status"
+              aria-live="polite"
+            >
+              <svg
+                class="h-10 w-10 animate-spin text-emerald-400"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle
+                  class="opacity-20"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-80"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+              </svg>
+              <p class="text-sm text-zinc-300">Analyzing your code…</p>
+              <p class="text-xs text-zinc-500">This is a simulated delay for the demo UI.</p>
+            </div>
+          }
+
+          <div class="h-full max-h-[min(28rem,calc(100vh-12rem))] overflow-y-auto p-4 sm:p-5">
+            @if (!isLoading()) {
+              @if (errorMessage(); as err) {
+                <p class="text-sm text-rose-300">{{ err }}</p>
+              } @else {
+                @if (reviewSections(); as s) {
+                  <div class="flex flex-col gap-4">
+                    @for (card of sectionCards; track card.id) {
+                      @let items = s[card.id];
+                      @let accent =
+                        card.id === 'overview'
+                          ? 'border-emerald-500/35 from-emerald-950/30'
+                          : card.id === 'bugs'
+                            ? 'border-rose-500/35 from-rose-950/25'
+                            : card.id === 'performance'
+                              ? 'border-amber-500/35 from-amber-950/20'
+                              : card.id === 'security'
+                                ? 'border-violet-500/35 from-violet-950/25'
+                                : card.id === 'cleanCode'
+                                  ? 'border-sky-500/35 from-sky-950/20'
+                                  : 'border-teal-500/35 from-teal-950/20';
+                      <article
+                        class="rounded-xl border bg-gradient-to-br to-zinc-950/40 p-4 shadow-inner shadow-black/20 sm:p-4"
+                        [ngClass]="accent"
+                      >
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                          {{ card.title }}
+                        </h3>
+                        @if (items.length === 0) {
+                          <p class="mt-3 text-sm text-zinc-500">No items for this category.</p>
+                        } @else {
+                          <ul class="mt-3 list-none space-y-2.5 text-sm leading-relaxed text-zinc-200">
+                            @for (line of items; track $index) {
+                              <li class="flex gap-2.5">
+                                <span
+                                  class="mt-2 h-1 w-1 shrink-0 rounded-full bg-zinc-500"
+                                  aria-hidden="true"
+                                ></span>
+                                <span class="min-w-0 flex-1 whitespace-pre-wrap">{{ line }}</span>
+                              </li>
+                            }
+                          </ul>
+                        }
+                      </article>
+                    }
+                  </div>
+                } @else {
+                  <div
+                    class="flex h-full min-h-[12rem] flex-col items-center justify-center gap-2 text-center text-zinc-500"
+                  >
+                    <p class="text-sm text-zinc-400">No review yet</p>
+                    <p class="max-w-xs text-xs">
+                      Run a review to see suggestions, risks, and follow-ups here. On smaller viewports,
+                      scroll this panel after the review completes.
+                    </p>
+                  </div>
+                }
+              }
+            }
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
